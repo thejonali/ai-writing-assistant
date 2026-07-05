@@ -7,7 +7,7 @@
 body { margin: 0; }
 
 main {
-  width: min(680px, calc(100% - 32px));
+  width: min(760px, calc(100% - 32px));
   margin: 8vh auto;
 }
 
@@ -44,6 +44,26 @@ form {
 .toggle input { width: 20px; height: 20px; accent-color: #3157d5; }
 .field span { font-weight: 700; }
 
+.provider-section { padding: 24px 0; border-bottom: 1px solid #e8ebf1; }
+.section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
+.section-heading h2 { margin: 0; font-size: 19px; }
+.section-heading p { margin: 4px 0 0; color: #68758a; font-size: 14px; }
+.section-heading > input { width: 20px; height: 20px; margin-top: 3px; accent-color: #3157d5; }
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stacked-field { display: grid; gap: 6px; margin: 12px 0; color: #344158; font-size: 14px; font-weight: 700; }
+.stacked-field small { color: #748096; font-weight: 500; }
+
+input[type="text"], input[type="url"], input[type="password"] {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 11px;
+  border: 1px solid #cbd2df;
+  border-radius: 8px;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+}
+
 select {
   min-width: 190px;
   padding: 9px 34px 9px 11px;
@@ -56,6 +76,9 @@ select {
 
 .privacy { margin: 22px 0; padding: 16px; border-radius: 11px; background: #f1f6ff; }
 .privacy p { margin: 4px 0 0; color: #53647e; font-size: 14px; }
+.privacy.warning { margin: 12px 0; background: #fff7e8; }
+.privacy.warning p { color: #69583a; }
+.privacy-action { margin-top: 12px; }
 .actions { display: flex; align-items: center; gap: 14px; }
 
 button {
@@ -70,12 +93,16 @@ button {
 }
 
 button:hover { background: #2548bd; }
+button.secondary { min-height: 36px; padding: 0 13px; border-color: #cbd2df; color: #344158; background: #fff; }
+button.secondary:hover { background: #f4f6fa; }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #a7b9ff; outline-offset: 2px; }
 #status { color: #17643a; font-weight: 650; }
+#status.error { color: #a22d39; }
 
 @media (max-width: 520px) {
   main { margin: 28px auto; }
   form { padding: 20px; }
   .field { align-items: stretch; flex-direction: column; gap: 8px; }
+  .field-grid { grid-template-columns: 1fr; gap: 0; }
   select { width: 100%; }
 }

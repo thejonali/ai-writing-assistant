@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { checkLocalRules } from "@ai-writing-assistant/core";
-import { applyEditorIssue, asSupportedEditor, getEditorText, isSensitiveEditor } from "./editor";
+import { applyEditorIssue, asSupportedEditor, getCurrentSentence, getEditorText, isSensitiveEditor } from "./editor";
 
 describe("editor support", () => {
   it("accepts basic writing fields and rejects sensitive fields", () => {
@@ -57,5 +57,29 @@ describe("editor support", () => {
     expect(editor.querySelectorAll("p")).toHaveLength(2);
     expect(editor.querySelector("strong")?.textContent).toBe("don’t");
     expect(editor.textContent).toContain("I don’t repeat repeat words.");
+  });
+
+  it("extracts the sentence at the caret without including surrounding text", () => {
+    const textarea = document.createElement("textarea");
+    textarea.value = "First sentence.  rewrite this sentence please! Final sentence.";
+    textarea.setSelectionRange(30, 30);
+
+    expect(getCurrentSentence(textarea)).toEqual({
+      text: "rewrite this sentence please!",
+      start: 17,
+      end: 46,
+    });
+  });
+
+  it("uses an explicit selection as the rewrite scope", () => {
+    const input = document.createElement("input");
+    input.value = "Keep this selected phrase only.";
+    input.setSelectionRange(10, 25);
+
+    expect(getCurrentSentence(input)).toEqual({
+      text: "selected phrase",
+      start: 10,
+      end: 25,
+    });
   });
 });

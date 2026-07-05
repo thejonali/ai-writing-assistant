@@ -41,6 +41,60 @@ export function getEditorText(editor: SupportedEditor): string {
   return editor.textContent ?? "";
 }
 
+export interface EditorTextRange {
+  text: string;
+  start: number;
+  end: number;
+}
+
+function selectionOffsets(editor: SupportedEditor): { start: number; end: number } | null {
+  if (editor instanceof HTMLInputElement || editor instanceof HTMLTextAreaElement) {
+    const start = editor.selectionStart;
+    const end = editor.selectionEnd;
+    return start === null || end === null ? null : { start, end };
+  }
+
+  const selection = editor.ownerDocument.defaultView?.getSelection();
+  if (!selection || selection.rangeCount === 0) return null;
+  const range = selection.getRangeAt(0);
+  if (!editor.contains(range.startContainer) || !editor.contains(range.endContainer)) return null;
+  const beforeStart = editor.ownerDocument.createRange();
+  beforeStart.selectNodeContents(editor);
+  beforeStart.setEnd(range.startContainer, range.startOffset);
+  const beforeEnd = editor.ownerDocument.createRange();
+  beforeEnd.selectNodeContents(editor);
+  beforeEnd.setEnd(range.endContainer, range.endOffset);
+  return { start: beforeStart.toString().length, end: beforeEnd.toString().length };
+}
+
+export function getCurrentSentence(editor: SupportedEditor): EditorTextRange | null {
+  const fullText = getEditorText(editor);
+  if (!fullText.trim()) return null;
+  const selection = selectionOffsets(editor) ?? { start: fullText.length, end: fullText.length };
+  if (selection.end > selection.start) {
+    return { text: fullText.slice(selection.start, selection.end), ...selection };
+  }
+
+  const caret = Math.max(0, Math.min(selection.start, fullText.length));
+  const left = fullText.slice(0, caret);
+  const previousBoundary = Math.max(
+    left.lastIndexOf("."),
+    left.lastIndexOf("!"),
+    left.lastIndexOf("?"),
+    left.lastIndexOf("\n"),
+  );
+  const right = fullText.slice(caret);
+  const nextMatch = right.match(/[.!?](?:\s|$)|\n/);
+  const rawStart = previousBoundary < 0 ? 0 : previousBoundary + 1;
+  const rawEnd = nextMatch?.index === undefined ? fullText.length : caret + nextMatch.index + (nextMatch[0].startsWith("\n") ? 0 : 1);
+  const segment = fullText.slice(rawStart, rawEnd);
+  const leading = segment.match(/^\s*/)?.[0].length ?? 0;
+  const trailing = segment.match(/\s*$/)?.[0].length ?? 0;
+  const start = rawStart + leading;
+  const end = Math.max(start, rawEnd - trailing);
+  return start === end ? null : { text: fullText.slice(start, end), start, end };
+}
+
 interface TextPoint {
   node: Text;
   offset: number;

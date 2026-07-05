@@ -19,4 +19,13 @@ describe("suggestion display state", () => {
   it("closes the card after the final issue is dismissed", () => {
     expect(continueWithIssues([])).toEqual({ issues: [], expanded: false });
   });
+
+  it("keeps the card open on the next issue after dismissing one", () => {
+    const issues = checkLocalRules("i dont").issues;
+
+    const state = continueWithIssues(issues.slice(1));
+
+    expect(state.expanded).toBe(true);
+    expect(state.issues[0]?.originalText).toBe("dont");
+  });
 });

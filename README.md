@@ -13,10 +13,12 @@ Version `0.1.0` is an early, runnable foundation. It currently:
 - finds lowercase `i`, selected common typos, repeated words, duplicate spaces, and lowercase sentence starts;
 - shows a floating issue count and a correction card with a readable before-and-after change;
 - lets the user apply or dismiss suggestions in place and advances through the remaining issues;
-- offers 500 ms, 900 ms, and 1500 ms check delays; and
-- performs all checks locally without network requests.
+- offers 500 ms, 900 ms, and 1500 ms check delays;
+- can add optional LanguageTool results to the same suggestion flow;
+- supports user-triggered Ollama and OpenAI-compatible rewrites for the active sentence or selection; and
+- keeps every network provider disabled until the user explicitly enables it.
 
-LanguageTool, Ollama, cloud API providers, specialized site adapters, full style analysis, and AI rewrites are planned features. They are not implemented yet.
+Specialized site adapters, inline underlines, comprehensive spell checking, and full style analysis remain planned features.
 
 ## How it works
 
@@ -25,6 +27,7 @@ LanguageTool, Ollama, cloud API providers, specialized site adapters, full style
 3. A badge appears near the editor when issues are found.
 4. The user opens the suggestion card and applies or dismisses the current suggestion.
 5. Applying a suggestion updates only the affected text, preserves surrounding editor markup, and advances to the next issue.
+6. If a rewrite provider is enabled, the user can explicitly rewrite the current sentence or selected text and review the result before applying it.
 
 For example, the initial rules can turn:
 
@@ -50,7 +53,7 @@ This provides a foundation for common writing forms such as comments, posts, iss
 
 ### Current limitations
 
-- Checks currently run against the entire active field rather than only the current sentence or paragraph.
+- Automatic local and LanguageTool checks currently run against the entire active field; rewrite requests are limited to the selection or current sentence.
 - Targeted replacements preserve surrounding `contenteditable` markup, but complex custom editors can still require dedicated adapters.
 - Suggestions are presented one at a time and do not yet render inline underlines.
 - The local dictionary is intentionally small and does not provide comprehensive spell checking.
@@ -59,18 +62,28 @@ This provides a foundation for common writing forms such as comments, posts, iss
 
 ## Privacy and security
 
-The current version is local-only:
+The default configuration is local-only:
 
 - no telemetry or analytics;
-- no cloud calls;
-- no API keys;
+- no network calls until a provider is enabled;
+- no bundled API keys;
 - no logging or storage of writing-field text;
 - only extension settings are stored in `browser.storage.local`; and
 - password, payment-card, one-time-code, Social Security number, and similar sensitive fields are excluded using field types and semantic hints.
 
-The extension requests `storage` to save its enabled state and check delay. It requests access to all sites because the content script must detect writing fields on arbitrary pages. It does not use that access to transmit page content. The Firefox manifest explicitly declares that the extension collects no data.
+The extension requests `storage` for settings and provider configuration. It requests access to all sites because the content script must detect writing fields on arbitrary pages. The manifest declares provider transmission categories as optional, and Firefox asks for built-in data permission before a provider is enabled. With those permissions denied, the background bridge rejects provider requests and local rules continue to work.
 
-Future external providers must remain opt-in. Text should be sent to LanguageTool, Ollama, or a user-configured cloud endpoint only after that provider is enabled, and the project will never ship a paid provider key.
+LanguageTool and Ollama can target local services. LanguageTool receives active-field text during automatic checks only when enabled. Ollama and OpenAI-compatible providers receive only the selected text or current sentence after the user clicks Rewrite. Cloud credentials are stored in `browser.storage.local`; the project does not ship a provider key.
+
+## Optional providers
+
+Open the extension settings page to configure providers:
+
+- **LanguageTool:** enable it and set a local or user-controlled `/v2/check` endpoint. Its suggestions are normalized into the shared issue format, and failures do not stop local rules.
+- **Ollama:** enable it, set the endpoint and installed model, then choose Ollama as the rewrite provider.
+- **OpenAI-compatible:** explicitly enable cloud mode and supply a base URL ending in `/v1`, API key, model, and display label. The extension calls `/chat/completions` only from a rewrite action.
+
+Each provider has a connection test. Connection tests request Firefox's optional data permission, then save the visible provider configuration and enable the provider being tested. The privacy control can disable all providers, clear the stored cloud API key, and revoke those optional data permissions.
 
 ## Architecture
 
@@ -86,7 +99,7 @@ ai-writing-assistant/
 
 `packages/core` has no dependency on Firefox or the DOM. It owns writing issue types, local checks, ranges, and safe text replacement. `apps/firefox-extension` connects that engine to Firefox, editor events, settings storage, and the injected suggestion UI.
 
-The provider boundary is intended to support these capabilities over time:
+The provider boundary supports:
 
 - `LocalRulesProvider` for automatic offline checks;
 - optional LanguageTool integration for stronger grammar checks;
@@ -146,6 +159,10 @@ The automated tests currently cover:
 - replacement events in textareas;
 - suggestion cycling after applying or dismissing an issue; and
 - focus events crossing the injected shadow UI boundary.
+- current-sentence and explicit-selection rewrite scoping;
+- provider response mapping, request shape, and HTTP failures;
+- disabled-provider guards and runtime-message validation; and
+- backward-compatible settings normalization with network providers off by default.
 
 Manual browser testing should cover a plain textarea first, followed by representative GitHub, Reddit, LinkedIn, and Gmail writing surfaces. Rich document editors are outside the current supported scope.
 
@@ -153,11 +170,9 @@ Manual browser testing should cover a plain textarea first, followed by represen
 
 1. Improve sentence and paragraph extraction, caret mapping, inline issue rendering, and editor-safe replacements.
 2. Expand local spelling, punctuation, readability, and custom dictionary support.
-3. Add an optional local or user-configured LanguageTool provider.
-4. Add user-triggered Ollama rewrite actions such as fix grammar, improve clarity, make professional, and make concise.
-5. Add opt-in OpenAI-compatible bring-your-own API support with clear cloud-mode indicators.
-6. Add specialized adapters and site controls for complex browser editors.
-7. Prepare the shared engine and UI boundaries for a local desktop companion and later word-processor integrations.
+3. Add specialized adapters, inline issue rendering, and site controls for complex browser editors.
+4. Improve provider result ranking, overlap handling, and per-provider privacy controls.
+5. Prepare the shared engine and UI boundaries for a local desktop companion and later word-processor integrations.
 
 ## Version 1 non-goals
 
