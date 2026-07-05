@@ -1,2 +1,13 @@
 export { applyIssue, checkLocalRules } from "./local-rules";
-export type { GrammarResult, TextRange, WritingIssue } from "./types";
+export { LanguageToolProvider } from "./providers/language-tool";
+export { OllamaProvider } from "./providers/ollama";
+export { OpenAICompatibleProvider } from "./providers/openai-compatible";
+export type {
+  GrammarResult,
+  RewriteAction,
+  RewriteResult,
+  TextRange,
+  WritingCapability,
+  WritingIssue,
+  WritingProvider,
+} from "./types";
