@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="manifest.open_in_tab" content="true" />
+    <title>AI Writing Assistant settings</title>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Local-first Firefox extension</p>
+      <h1>AI Writing Assistant</h1>
+      <p class="intro">Local rules stay enabled by default. Optional providers run only after you explicitly enable them.</p>
+
+      <form id="settings-form">
+        <label class="toggle">
+          <span>
+            <strong>Enable writing suggestions</strong>
+            <small>Check supported fields after you pause typing.</small>
+          </span>
+          <input id="enabled" type="checkbox" />
+        </label>
+
+        <label class="field" for="check-delay">
+          <span>Check delay</span>
+          <select id="check-delay">
+            <option value="500">Fast · 500 ms</option>
+            <option value="900">Balanced · 900 ms</option>
+            <option value="1500">Quiet · 1500 ms</option>
+          </select>
+        </label>
+
+        <section class="provider-section" aria-labelledby="language-tool-title">
+          <div class="section-heading">
+            <div>
+              <h2 id="language-tool-title">LanguageTool</h2>
+              <p>Optional automatic grammar checks through a local or user-configured server.</p>
+            </div>
+            <input id="language-tool-enabled" type="checkbox" aria-label="Enable LanguageTool" />
+          </div>
+          <label class="stacked-field" for="language-tool-endpoint">
+            <span>Endpoint</span>
+            <input id="language-tool-endpoint" type="url" spellcheck="false" />
+          </label>
+          <label class="stacked-field" for="language-tool-language">
+            <span>Language</span>
+            <input id="language-tool-language" type="text" spellcheck="false" />
+          </label>
+          <button id="test-language-tool" class="secondary" type="button">Test LanguageTool</button>
+        </section>
+
+        <section class="provider-section" aria-labelledby="ollama-title">
+          <div class="section-heading">
+            <div>
+              <h2 id="ollama-title">Ollama</h2>
+              <p>Local, user-triggered rewrites. Text stays on the configured machine.</p>
+            </div>
+            <input id="ollama-enabled" type="checkbox" aria-label="Enable Ollama" />
+          </div>
+          <div class="field-grid">
+            <label class="stacked-field" for="ollama-endpoint">
+              <span>Endpoint</span>
+              <input id="ollama-endpoint" type="url" spellcheck="false" />
+            </label>
+            <label class="stacked-field" for="ollama-model">
+              <span>Model</span>
+              <input id="ollama-model" type="text" spellcheck="false" />
+            </label>
+          </div>
+          <button id="test-ollama" class="secondary" type="button">Test Ollama</button>
+        </section>
+
+        <section class="provider-section cloud-section" aria-labelledby="cloud-title">
+          <div class="section-heading">
+            <div>
+              <h2 id="cloud-title">OpenAI-compatible provider</h2>
+              <p>Opt-in cloud rewrites using your endpoint, model, and API key.</p>
+            </div>
+            <input id="cloud-enabled" type="checkbox" aria-label="Enable cloud provider" />
+          </div>
+          <div class="privacy warning">
+            <strong>Cloud privacy notice</strong>
+            <p>When enabled and selected below, rewrite actions send the active sentence to this provider. Automatic local checks never use it.</p>
+          </div>
+          <div class="field-grid">
+            <label class="stacked-field" for="cloud-label">
+              <span>Provider label</span>
+              <input id="cloud-label" type="text" />
+            </label>
+            <label class="stacked-field" for="cloud-model">
+              <span>Model</span>
+              <input id="cloud-model" type="text" spellcheck="false" />
+            </label>
+          </div>
+          <label class="stacked-field" for="cloud-base-url">
+            <span>Base URL</span>
+            <input id="cloud-base-url" type="url" placeholder="https://api.example.com/v1" spellcheck="false" />
+          </label>
+          <label class="stacked-field" for="cloud-api-key">
+            <span>API key <small>Stored only in Firefox extension storage</small></span>
+            <input id="cloud-api-key" type="password" autocomplete="off" spellcheck="false" />
+          </label>
+          <button id="test-cloud" class="secondary" type="button">Test cloud provider</button>
+        </section>
+
+        <label class="field" for="rewrite-provider">
+          <span>Rewrite provider</span>
+          <select id="rewrite-provider">
+            <option value="ollama">Ollama · local</option>
+            <option value="cloud">OpenAI-compatible · cloud</option>
+          </select>
+        </label>
+
+        <div class="privacy">
+          <strong>Private by default</strong>
+          <p>No telemetry or writing-text storage is included. Network providers are off by default. Password, payment, and one-time-code fields are ignored.</p>
+          <button id="clear-provider-data" class="secondary privacy-action" type="button">Disable providers and clear API key</button>
+        </div>
+
+        <div class="actions">
+          <button type="submit">Save settings</button>
+          <output id="status" role="status" aria-live="polite"></output>
+        </div>
+      </form>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
